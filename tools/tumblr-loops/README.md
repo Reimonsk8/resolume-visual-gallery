@@ -61,6 +61,9 @@ Options:
 - **H.264 MP4, yuv420p** for normal loops.
 - **ProRes 4444 MOV** automatically for sources with real transparency.
 - Native frame rate and duration preserved from the GIF's frame delays.
+- Very narrow GIFs (under 160px on one side) are upscaled automatically because
+  NVENC refuses to encode them; the manifest marks these with
+  `upscaled_for_nvenc: true`.
 - `E:\Loops\Resolume\tumblr-loops-manifest.json` records every source URL, post URL,
   dimensions, frame count and output path. Re-running skips anything already in
   the manifest, so interrupted runs resume safely.

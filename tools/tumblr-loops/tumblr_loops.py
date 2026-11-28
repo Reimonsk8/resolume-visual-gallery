@@ -188,9 +188,26 @@ def analyse(path: Path) -> tuple[int, int, int, bool, list[int]]:
     return width, height, frames, min_alpha < 255, delays
 
 
-def encode(frames: list[bytes], fps: float, has_alpha: bool, output: Path, ffmpeg: str, cq: int) -> None:
+NVENC_MIN_DIMENSION = 160
+
+
+def scale_for_nvenc(width: int, height: int) -> str | None:
+    """NVENC needs both dimensions >= 160 and even. Small/odd GIFs are upscaled."""
+    if width % 2 or height % 2 or min(width, height) < NVENC_MIN_DIMENSION:
+        factor = max(NVENC_MIN_DIMENSION / width, NVENC_MIN_DIMENSION / height, 1.0)
+        new_width = max(2, round(width * factor / 2) * 2)
+        new_height = max(2, round(height * factor / 2) * 2)
+        return f"scale={new_width}:{new_height}:flags=lanczos"
+    return None
+
+
+def encode(frames: list[bytes], fps: float, has_alpha: bool, output: Path, ffmpeg: str,
+           cq: int, width: int = 0, height: int = 0) -> None:
     command = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
                "-f", "image2pipe", "-framerate", f"{fps:.4f}", "-i", "pipe:0"]
+    filter_graph = scale_for_nvenc(width, height)
+    if filter_graph:
+        command += ["-vf", filter_graph]
     if has_alpha:
         command += ["-c:v", "prores_ks", "-profile:v", "4444",
                     "-pix_fmt", "yuva444p10le", str(output.with_suffix(".mov"))]
@@ -291,13 +308,15 @@ def main() -> None:
                 log(f"  already exists: {target.name}")
                 temp_file.unlink(missing_ok=True)
                 continue
-            encode(to_frames(temp_file, has_alpha), fps, has_alpha, target, ffmpeg, args.cq)
+            encode(to_frames(temp_file, has_alpha), fps, has_alpha, target, ffmpeg,
+                   args.cq, width, height)
             if original_dir:
                 shutil.copyfile(temp_file, original_dir / f"{stem}{Path(url).suffix or '.gif'}")
             manifest[key] = {
                 "source": url, "post": post_url, "output": str(target),
                 "width": width, "height": height, "frames": frames,
                 "fps": fps, "duration_ms": sum(delays), "alpha": has_alpha,
+                "upscaled_for_nvenc": scale_for_nvenc(width, height) is not None,
             }
             manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
             log(f"  ok: {width}x{height} {frames}f {fps:g}fps -> {target.name}")
