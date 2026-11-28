@@ -1,9 +1,2 @@
-node_modules/
-dist/
-.env
-.env.*
-*.log
-.DS_Store
-Thumbs.db
-.vite/
-*.tsbuildinfo
+__pycache__/
+*.py[cod]
