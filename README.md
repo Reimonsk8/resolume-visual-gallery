@@ -95,6 +95,13 @@ The **Enable mic** button adds audio reactivity to every shader through the shar
 
 The gallery card is generated automatically from the catalog. ShaderToy shaders port easily: replace `iTime` with `uTime`, `iResolution` with `uResolution`, and put their body in `main()`.
 
+## Fetching loops from Tumblr
+
+`tools/tumblr-loops/` contains a Python tool that downloads every animated GIF/WebP
+from a Tumblr blog, selects the highest-resolution variant available, and converts
+it to a Resolume-ready MP4 (or ProRes 4444 MOV when the source has alpha). See
+[its README](tools/tumblr-loops/README.md).
+
 ## HTTP API
 
 - `GET /api/state` — current state and visual catalog
