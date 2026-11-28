@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Visual Gallery — Control</title>
+    <link rel="stylesheet" href="/src/client/control/style.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Visual Gallery</h1>
+        <p>Code-generated visuals · Three.js · Resolume ready</p>
+      </div>
+      <div class="status"><span id="dot"></span><span id="socket-status">connecting…</span></div>
+    </header>
+
+    <main>
+      <section>
+        <h2>Gallery <small>click a visual or press 1–9</small></h2>
+        <div id="gallery" class="gallery"></div>
+      </section>
+
+      <aside>
+        <h2>Stage</h2>
+        <div class="panel">
+          <label class="row">
+            <span>Crossfade</span>
+            <output id="fade-value">1.50s</output>
+          </label>
+          <input id="fade" type="range" min="0" max="10" step="0.1" value="1.5" />
+
+          <div class="buttons">
+            <button id="prev" type="button">◀ Prev</button>
+            <button id="next" type="button">Next ▶</button>
+          </div>
+          <button id="blackout" class="danger" type="button">Blackout</button>
+          <button id="mic" type="button">Enable mic (audio reactivity)</button>
+          <div id="audio-meter"><i></i></div>
+        </div>
+
+        <h2 id="param-title">Parameters</h2>
+        <div class="panel" id="params"></div>
+
+        <h2>Routing</h2>
+        <div class="panel small">
+          <p><b>Output page</b><br /><code id="output-url"></code></p>
+          <p><b>OSC in</b> <code>0.0.0.0:7001</code> · <b>OSC out</b> <code>127.0.0.1:7000</code></p>
+          <p>Send <code>/visual &lt;index&gt;</code>, <code>/next</code>, <code>/prev</code>, <code>/blackout 1</code>, <code>/param/&lt;id&gt;/&lt;key&gt; &lt;value&gt;</code></p>
+        </div>
+      </aside>
+    </main>
+
+    <script type="module" src="/src/client/control/main.ts"></script>
+  </body>
+</html>
